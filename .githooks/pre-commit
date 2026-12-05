@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Block obvious secrets and credential files from being committed.
+set -u
+
+blocked=0
+
+if git diff --cached --name-only --diff-filter=ACM | grep -Eq '(^|/)(\.env.*|.*\.pem|.*\.key|.*\.p12)$'; then
+  echo "commit blocked: credential files (.env/.pem/.key/.p12) are not allowed" >&2
+  blocked=1
+fi
+
+if git diff --cached --diff-filter=ACM | grep -Ein \
+    "(pass(word)?|secret|token|api[_-]?key|email)[[:space:]]*[=:][[:space:]]*['\"]|-----BEGIN [A-Z ]*PRIVATE KEY-----"; then
+  echo "commit blocked: staged changes look like secrets" >&2
+  blocked=1
+fi
+
+exit "$blocked"

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sqlglot-style-preserve"
+version = "0.1.0"
+description = "Format-preserving SQL dialect transpilation and dialect detection, built on sqlglot."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+authors = [{ name = "HitSQL" }]
+keywords = ["sqlglot", "sql", "transpile", "transpiler", "dialect", "format-preserving"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Database",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = ["sqlglot>=23,<25"]
+
+[project.urls]
+Homepage = "https://github.com/HitSQL/sqlglot-style-preserve"
+Repository = "https://github.com/HitSQL/sqlglot-style-preserve"
+Issues = "https://github.com/HitSQL/sqlglot-style-preserve/issues"
+
+[project.scripts]
+sqlglot-style-preserve = "sqlglot_style_preserve.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sqlglot_style_preserve"]
