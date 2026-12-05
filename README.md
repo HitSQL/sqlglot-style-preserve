@@ -2,7 +2,31 @@
 
 Format-preserving SQL dialect transpilation, built on [sqlglot](https://github.com/tobymao/sqlglot).
 
-sqlglot rewrites whitespace and drops comments when it transpiles. `sqlglot-style-preserve` merges sqlglot's dialect translation back onto your original SQL, so indentation, spacing, line breaks, and comments survive the trip. It can also auto-detect the source dialect when you don't know it.
+sqlglot transpiles by parsing SQL into an AST and regenerating it. Along the way it rewrites whitespace and **relocates comments**: a line comment at the end of a clause can reappear as a block comment buried in the middle of another clause.
+
+Transpiling Hive to Presto with plain sqlglot:
+
+```sql
+-- input
+select a, b from tbl order by a, b -- comment
+
+-- sqlglot output: the comment moved and changed shape
+SELECT
+  a,
+  b
+FROM tbl
+ORDER BY
+  a NULLS FIRST,
+  b /* comment */ NULLS FIRST
+```
+
+`sqlglot-style-preserve` merges sqlglot's dialect translation back onto your original SQL, so comments stay exactly where you wrote them:
+
+```sql
+select a, b from tbl order by a NULLS FIRST, b NULLS FIRST -- comment
+```
+
+Indentation, spacing, and line breaks survive the trip too. It can also auto-detect the source dialect when you don't know it.
 
 > Unofficial project — not affiliated with Tobiko Data, the maintainers of sqlglot.
 
@@ -27,10 +51,10 @@ transpile("select top 10 [user id] from users", write="trino")
 
 detect("select uniq(user_id) from events")
 # DetectionResult(status='detected', dialect='clickhouse',
-#                 label='ClickHouse', confidence=0.75, ...)
+#                 label='ClickHouse', confidence=0.7, ...)
 ```
 
-When detection is ambiguous, `transpile(read="auto")` raises `DetectionError` listing the candidate dialects; pass `read` explicitly to proceed.
+When detection is ambiguous, `transpile(read="auto")` raises `DetectionError`; call `detect()` to see the candidate dialects, or pass `read` explicitly to proceed.
 
 ## CLI
 

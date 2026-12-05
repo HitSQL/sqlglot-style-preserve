@@ -4,13 +4,17 @@ on:
   push:
   pull_request:
 
+# Secret scanning is covered by GitHub's native secret scanning / push
+# protection and the local .githooks/pre-commit hook. The gitleaks action
+# now requires a paid license, so no separate scanner job runs here.
+
 jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
         sqlglot: ["sqlglot==23.0.5", "sqlglot>=23,<25"]
     steps:
       - uses: actions/checkout@v4
@@ -20,13 +24,3 @@ jobs:
       - run: pip install "${{ matrix.sqlglot }}"
       - run: pip install -e .
       - run: python -m unittest discover -s tests -t . -v
-
-  secrets-scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
